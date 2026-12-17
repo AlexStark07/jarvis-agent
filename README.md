@@ -44,3 +44,9 @@ pytest tests/ -v
 ## Docker Compose Deployment
 docker-compose up --build
 *Note: The docker-compose configuration mounts the Docker socket to allow JARVIS to dynamically spawn sandboxes. Ensure this aligns with your security posture.*
+
+## JARVIS Finance (local paper-trading dashboard)
+
+An independent, credential-free finance service that simulates spot trades, with a durable SQLite ledger, public market data, an offline demo, risk limits, and a historical CSV replay. It **cannot place real exchange orders or withdraw funds**. Run it separately from the main JARVIS OS; no Docker socket, LLM, or cloud deployment is required.
+
+See [Finance quickstart, security and backtesting](docs/FINANCE.md) and [Finance build report](docs/FINANCE_REPORT.md).
