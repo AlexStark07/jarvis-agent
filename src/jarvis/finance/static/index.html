@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>JARVIS Finance | Paper trading</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#dashboard">Skip to dashboard</a>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div>
+        <p class="brand-name">JARVIS <strong>FINANCE</strong></p>
+        <p class="brand-sub">Local trading console</p>
+      </div>
+    </div>
+    <div class="topbar-status">
+      <span class="paper-tag">PAPER ONLY</span>
+      <span id="connection-status" class="connection"><span class="indicator"></span> Disconnected</span>
+    </div>
+  </header>
+
+  <main id="dashboard" class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">WORKSPACE / FINANCE</p>
+        <h1 id="page-title">Trading console</h1>
+        <p class="lede">Monitor automated simulations, review every trade and manage the trading engine.</p>
+      </div>
+      <div class="session-card">
+        <span class="muted metric-label">SESSION STATUS</span>
+        <strong id="engine-state" class="engine-state" aria-live="polite">Offline</strong>
+        <span id="market-source" class="muted small">Market source unavailable</span>
+      </div>
+    </section>
+
+    <form id="connection-form" class="connect-card" autocomplete="off">
+      <div class="connect-copy">
+        <label for="token">Local session token</label>
+        <p id="token-hint" class="muted small">Use the FINANCE_API_TOKEN configured on your local server. Held in memory only.</p>
+      </div>
+      <div class="connect-input">
+        <input id="token" type="password" name="token" aria-describedby="token-hint" placeholder="Enter local token" required spellcheck="false" autocomplete="off" autocapitalize="off">
+        <button id="connect-button" type="submit" class="button primary">Connect</button>
+        <button id="disconnect-button" type="button" class="button secondary" hidden>Disconnect</button>
+      </div>
+    </form>
+    <div id="message" class="notice" role="status" aria-live="polite" hidden></div>
+    <div id="service-warning" class="notice warning" role="status" aria-live="polite" hidden></div>
+
+    <section class="metrics" aria-label="Portfolio summary">
+      <article class="metric">
+        <p>Portfolio equity</p><strong id="equity">—</strong><span class="muted small">Cash + position value</span>
+      </article>
+      <article class="metric">
+        <p>Total P&amp;L</p><strong id="total-pnl">—</strong><span class="muted small">Realized + unrealized</span>
+      </article>
+      <article class="metric">
+        <p>Available cash</p><strong id="cash">—</strong><span class="muted small">Simulated balance</span>
+      </article>
+      <article class="metric">
+        <p>Position value</p><strong id="position-value">—</strong><span id="position-quantity" class="muted small">Quantity unavailable</span>
+      </article>
+    </section>
+
+    <div class="workspace">
+      <section class="panel chart-panel" aria-labelledby="chart-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">MARKET MONITOR</p>
+            <h2 id="chart-title"><span id="symbol">Price history</span></h2>
+          </div>
+          <div class="align-right">
+            <p class="muted small">Latest observed price</p>
+            <strong id="last-price" class="quote">—</strong>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="price-chart" role="img" aria-label="No price observations available" hidden></canvas>
+          <div id="chart-empty" class="empty-state">
+            <span class="empty-mark" aria-hidden="true">↗</span>
+            <p>No market observations yet.</p>
+            <span class="muted small">Connect and run a market tick to populate this chart.</span>
+          </div>
+        </div>
+        <div class="chart-footer">
+          <span id="chart-range" class="muted small">No recorded price history</span>
+          <span class="muted small">Observed prices only · Not a forecast</span>
+        </div>
+      </section>
+
+      <section class="panel controls-panel" aria-labelledby="controls-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">ENGINE CONTROL</p>
+            <h2 id="controls-title">Automation</h2>
+          </div>
+          <span class="local-pill">LOCAL</span>
+        </div>
+        <div class="control-status">
+          <span class="muted small">State</span>
+          <strong id="control-state">Offline</strong>
+          <p id="halt-reason" class="muted small" hidden></p>
+          <p class="muted small" id="poll-info">Connect to view the polling interval.</p>
+        </div>
+        <div class="action-grid">
+          <button class="button primary" type="button" data-action="start" disabled>Start automation</button>
+          <button class="button secondary" type="button" data-action="pause" disabled>Pause</button>
+          <button class="button secondary full" type="button" data-action="tick" disabled>Run market tick</button>
+          <button class="button danger full" type="button" data-action="stop" disabled>Emergency stop</button>
+          <button class="button secondary full" type="button" data-action="rearm" disabled hidden>Rearm to paused</button>
+        </div>
+        <div class="safe-note">
+          <span class="safe-mark" aria-hidden="true">✓</span>
+          <p><strong>No real funds involved.</strong><br>Simulation only. No exchange trading keys, withdrawals or real orders.</p>
+        </div>
+      </section>
+
+      <section class="panel ledger-panel" aria-labelledby="ledger-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">AUDIT TRAIL</p>
+            <h2 id="ledger-title">Trade history</h2>
+          </div>
+          <span id="trade-count" class="muted small">— trades</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">Latest simulated trades</caption>
+            <thead><tr><th scope="col">Time</th><th scope="col">Side</th><th scope="col">Quantity</th><th scope="col">Price</th><th scope="col">Notional</th><th scope="col">Fee</th><th scope="col">Realized P&amp;L</th></tr></thead>
+            <tbody id="trades"><tr><td colspan="7" class="table-empty">No simulated trades available.</td></tr></tbody>
+          </table>
+        </div>
+        <p id="ledger-summary" class="muted small ledger-summary">Trade records will appear here after the simulation executes.</p>
+      </section>
+
+      <section class="panel risk-panel" aria-labelledby="risk-title">
+        <div class="panel-heading">
+          <div><p class="eyebrow">SAFETY CONTROLS</p><h2 id="risk-title">Portfolio risk</h2></div>
+        </div>
+        <dl class="risk-list">
+          <div><dt>Daily P&amp;L</dt><dd id="daily-pnl">—</dd></div>
+          <div><dt>Realized P&amp;L</dt><dd id="realized-pnl">—</dd></div>
+          <div><dt>Unrealized P&amp;L</dt><dd id="unrealized-pnl">—</dd></div>
+          <div><dt>Total fees</dt><dd id="fee-total">—</dd></div>
+        </dl>
+        <h3>Configured limits</h3>
+        <dl id="risk-limits" class="risk-list limits-list">
+          <div><dt>Risk configuration</dt><dd>Unavailable</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel activity-panel" aria-labelledby="activity-title">
+        <div class="panel-heading"><div><p class="eyebrow">RECENT DECISIONS</p><h2 id="activity-title">Market activity</h2></div></div>
+        <div id="activity-list" class="activity-list"><p class="muted small">No recent market observations.</p></div>
+      </section>
+    </div>
+    <footer class="footer">
+      <span>JARVIS Finance · Paper trading</span>
+      <span id="last-updated">Not synced</span>
+      <span>Simulated performance is not an indicator of future returns.</span>
+    </footer>
+  </main>
+</body>
+</html>
